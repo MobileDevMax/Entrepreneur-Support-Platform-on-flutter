@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(EntrepreneurSupportApp());
+
+class EntrepreneurSupportApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Entrepreneur Support Platform',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: HomePage(),
+      routes: {
+        ResourcesPage.routeName: (context) => ResourcesPage(),
+        TipsPage.routeName: (context) => TipsPage(),
+        ContactPage.routeName: (context) => ContactPage(),
+      },
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Entrepreneur Support Platform'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Welcome to the Entrepreneur Support Platform!',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+            SupportButton(
+              title: 'Resources',
+              description: 'Find useful materials and guides for entrepreneurs.',
+              onTap: () {
+                Navigator.pushNamed(context, ResourcesPage.routeName);
+              },
+            ),
+            SupportButton(
+              title: 'Tips & Tricks',
+              description: 'Get helpful tips to grow your business.',
+              onTap: () {
+                Navigator.pushNamed(context, TipsPage.routeName);
+              },
+            ),
+            SupportButton(
+              title: 'Contact Support',
+              description: 'Reach out to our support team for assistance.',
+              onTap: () {
+                Navigator.pushNamed(context, ContactPage.routeName);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SupportButton extends StatelessWidget {
+  final String title;
+  final String description;
+  final VoidCallback onTap;
+
+  const SupportButton({
+    required this.title,
+    required this.description,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.symmetric(vertical: 8),
+      child: ListTile(
+        title: Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(description),
+        trailing: Icon(Icons.arrow_forward),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class ResourcesPage extends StatelessWidget {
+  static const routeName = '/resources';
+
+  final List<String> resources = [
+    'Business Plan Templates',
+    'Marketing Strategy Guides',
+    'Funding Opportunities',
+    'Legal Advice for Startups',
+    'Networking Events',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Resources'),
+      ),
+      body: ListView.builder(
+          itemCount: resources.length,
+          itemBuilder: (context, index) {
+            return ListTile(
+              leading: Icon(Icons.book),
+              title: Text(resources[index]),
+            );
+          }),
+    );
+  }
+}
+
+class TipsPage extends StatelessWidget {
+  static const routeName = '/tips';
+
+  final List<String> tips = [
+    'Validate your business idea with real customers.',
+    'Focus on solving a real problem.',
+    'Keep your initial costs low.',
+    'Use social media to build awareness.',
+    'Build a strong network around your business.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Tips & Tricks'),
+      ),
+      body: ListView.separated(
+        itemCount: tips.length,
+        separatorBuilder: (context, index) => Divider(),
+        itemBuilder: (context, index) {
+          return ListTile(
+            leading: Icon(Icons.lightbulb),
+            title: Text(tips[index]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ContactPage extends StatefulWidget {
+  static const routeName = '/contact';
+
+  @override
+  _ContactPageState createState() => _ContactPageState();
+}
+
+class _ContactPageState extends State<ContactPage> {
+  final _formKey = GlobalKey<FormState>();
+  String _name = '';
+  String _email = '';
+  String _message = '';
+
+  void _submitForm() {
+    if (_formKey.currentState?.validate() ?? false) {
+      _formKey.currentState?.save();
+      // Here you can add sending message logic, e.g. API call
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Thank you, $_name! We will contact you soon.')),
+      );
+      _formKey.currentState?.reset();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Contact Support'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              Text(
+                'Fill out the form and we will get back to you shortly.',
+                style: TextStyle(fontSize: 16),
+              ),
+              SizedBox(height: 16),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Name'),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Please enter your name' : null,
+                onSaved: (value) => _name = value ?? '',
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Email'),
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your email';
+                  }
+                  final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
+                  if (!emailRegex.hasMatch(value)) {
+                    return 'Please enter a valid email';
+                  }
+                  return null;
+                },
+                onSaved: (value) => _email = value ?? '',
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Message'),
+                maxLines: 4,
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Please enter a message' : null,
+                onSaved: (value) => _message = value ?? '',
+              ),
+              SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _submitForm,
+                child: Text('Send'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
